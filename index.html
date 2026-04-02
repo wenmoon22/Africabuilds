@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Africa Builds</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0a08;
+    --surface: #111110;
+    --border: #232320;
+    --amber: #f5a623;
+    --amber-dim: #c47d0e;
+    --green: #4ade80;
+    --text: #e8e6df;
+    --muted: #6b6960;
+    --red: #ff4d3d;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--amber);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor.big {
+    width: 40px; height: 40px;
+    background: var(--amber);
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* Nav */
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 2.5rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,8,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .logo-dot {
+    width: 8px; height: 8px;
+    background: var(--amber);
+    border-radius: 50%;
+    display: inline-block;
+    animation: pulse 2s ease infinite;
+  }
+
+  .nav-right {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .nav-link {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-link:hover { color: var(--text); }
+
+  .nav-cta {
+    background: var(--amber);
+    color: #000;
+    padding: 0.45rem 1rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-family: 'DM Mono', monospace;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .nav-cta:hover { background: #ffc04d; transform: translateY(-1px); }
+
+  /* Hero */
+  .hero {
+    padding: 6rem 2.5rem 4rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+
+  .eyebrow-line {
+    width: 40px; height: 1px;
+    background: var(--amber);
+  }
+
+  .eyebrow-text {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(3.5rem, 9vw, 7.5rem);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    max-width: 800px;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--amber);
+  }
+
+  .hero-sub {
+    font-size: 0.85rem;
+    color: var(--muted);
+    max-width: 420px;
+    line-height: 1.8;
+    margin-bottom: 3rem;
+    animation: fadeUp 0.7s 0.35s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    animation: fadeUp 0.7s 0.45s ease both;
+  }
+
+  .btn-primary {
+    background: var(--amber);
+    color: #000;
+    padding: 0.8rem 1.8rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    cursor: none;
+    transition: background 0.2s, transform 0.15s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: #ffc04d; transform: translateY(-2px); }
+
+  .btn-ghost {
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--text); }
+  .btn-ghost span { font-size: 1rem; }
+
+  /* Ticker */
+  .ticker-wrap {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    padding: 0.7rem 0;
+    margin: 3rem 0 0;
+  }
+
+  .ticker {
+    display: flex;
+    gap: 3rem;
+    animation: ticker 18s linear infinite;
+    white-space: nowrap;
+    width: max-content;
+  }
+
+  .ticker-item {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .ticker-item::before {
+    content: '◆';
+    color: var(--amber);
+    font-size: 0.4rem;
+  }
+
+  /* Stats strip */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--border);
+    max-width: 1100px;
+    margin: 0 auto;
+    animation: fadeUp 0.7s 0.5s ease both;
+  }
+
+  .stat {
+    padding: 2.5rem 2.5rem;
+    border-right: 1px solid var(--border);
+  }
+  .stat:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: 'Fraunces', serif;
+    font-size: 3rem;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--amber);
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Builds grid */
+  .section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 4rem 2.5rem;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .section-count {
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  .builds-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .build-card {
+    background: var(--bg);
+    padding: 2rem;
+    transition: background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .build-card:hover {
+    background: var(--surface);
+  }
+
+  .build-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--amber);
+    transition: width 0.3s ease;
+  }
+  .build-card:hover::after { width: 100%; }
+
+  .build-tag {
+    display: inline-block;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green);
+    border: 1px solid var(--green);
+    padding: 0.15rem 0.5rem;
+    margin-bottom: 1.2rem;
+    opacity: 0.8;
+  }
+
+  .build-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+    line-height: 1.2;
+  }
+
+  .build-desc {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .build-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .build-day {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .build-arrow {
+    font-size: 0.75rem;
+    color: var(--amber);
+    transition: transform 0.2s;
+  }
+  .build-card:hover .build-arrow { transform: translateX(4px); }
+
+  /* Featured / big card */
+  .build-card.featured {
+    grid-column: span 2;
+    background: var(--surface);
+  }
+
+  .build-card.featured .build-name {
+    font-size: 1.6rem;
+  }
+
+  .featured-badge {
+    position: absolute;
+    top: 1.5rem; right: 1.5rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--amber);
+    color: #000;
+    padding: 0.2rem 0.6rem;
+  }
+
+  /* Manifesto */
+  .manifesto {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 5rem 2.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .manifesto-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 0.4rem;
+  }
+
+  .manifesto-text {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    font-weight: 300;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .manifesto-text strong {
+    font-weight: 700;
+    font-style: italic;
+    color: var(--amber);
+  }
+
+  /* Process */
+  .process {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 4rem 2.5rem;
+  }
+
+  .process-list {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    margin-top: 2.5rem;
+  }
+
+  .process-step {
+    background: var(--bg);
+    padding: 2rem 1.5rem;
+  }
+
+  .step-num {
+    font-family: 'Fraunces', serif;
+    font-size: 2.5rem;
+    font-weight: 300;
+    color: var(--border);
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .step-desc {
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* CTA */
+  .cta-block {
+    background: var(--amber);
+    color: #000;
+    padding: 5rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-block::before {
+    content: 'AFRICA BUILDS';
+    position: absolute;
+    font-family: 'Syne', sans-serif;
+    font-size: 12vw;
+    font-weight: 800;
+    opacity: 0.06;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+    color: #000;
+  }
+
+  .cta-block h2 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+
+  .cta-block p {
+    font-size: 0.8rem;
+    opacity: 0.65;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+
+  .cta-btn {
+    display: inline-block;
+    background: #000;
+    color: var(--amber);
+    padding: 1rem 2.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    position: relative;
+    transition: transform 0.15s;
+  }
+  .cta-btn:hover { transform: translateY(-2px); }
+
+  /* Footer */
+  footer {
+    padding: 2rem 2.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .footer-text {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-right { gap: 1rem; }
+    .hero { padding: 4rem 1.5rem 2rem; }
+    .stats-strip { grid-template-columns: 1fr; }
+    .stat { border-right: none; border-bottom: 1px solid var(--border); }
+    .builds-grid { grid-template-columns: 1fr; }
+    .build-card.featured { grid-column: span 1; }
+    .manifesto { grid-template-columns: 1fr; gap: 1.5rem; }
+    .process-list { grid-template-columns: repeat(2, 1fr); }
+    .section { padding: 3rem 1.5rem; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<nav>
+  <div class="logo">
+    <span class="logo-dot"></span>
+    Africa Builds
+  </div>
+  <div class="nav-right">
+    <a href="#builds" class="nav-link">Builds</a>
+    <a href="#about" class="nav-link">About</a>
+    <a href="https://x.com/AfricaShips" target="_blank" class="nav-cta">Follow on X →</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-eyebrow">
+    <span class="eyebrow-line"></span>
+    <span class="eyebrow-text">Daily AI Builds from Africa</span>
+  </div>
+  <h1>We build.<br /><em>Africa</em><br />ships.</h1>
+  <p class="hero-sub">
+    One AI-generated product, tool, or interface every day — built for African problems, by an African developer. Watch the build. Use the tool. Follow the journey.
+  </p>
+  <div class="hero-actions">
+    <a href="#builds" class="btn-primary">See the Builds</a>
+    <a href="https://x.com/AfricaShips" target="_blank" class="btn-ghost"><span>𝕏</span> Follow the journey</a>
+  </div>
+
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <span class="ticker-item">Naira Exchange Tracker</span>
+      <span class="ticker-item">Pidgin AI Translator</span>
+      <span class="ticker-item">Lagos Traffic Dashboard</span>
+      <span class="ticker-item">Farm Weather Tool</span>
+      <span class="ticker-item">African Recipe Generator</span>
+      <span class="ticker-item">Susu Savings App</span>
+      <span class="ticker-item">Job Board for Lagos</span>
+      <span class="ticker-item">Jollof Rice Calculator</span>
+      <span class="ticker-item">Naira Exchange Tracker</span>
+      <span class="ticker-item">Pidgin AI Translator</span>
+      <span class="ticker-item">Lagos Traffic Dashboard</span>
+      <span class="ticker-item">Farm Weather Tool</span>
+      <span class="ticker-item">African Recipe Generator</span>
+      <span class="ticker-item">Susu Savings App</span>
+      <span class="ticker-item">Job Board for Lagos</span>
+      <span class="ticker-item">Jollof Rice Calculator</span>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<div class="stats-strip">
+  <div class="stat">
+    <span class="stat-num">01</span>
+    <span class="stat-label">Build per day</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">∞</span>
+    <span class="stat-label">African problems to solve</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">$0</span>
+    <span class="stat-label">Cost to start</span>
+  </div>
+</div>
+
+<!-- Builds Grid -->
+<section class="section" id="builds">
+  <div class="section-header">
+    <span class="section-title">Latest Builds</span>
+    <span class="section-count">Day 001 — Live Now</span>
+  </div>
+
+  <div class="builds-grid">
+
+    <!-- Featured -->
+    <div class="build-card featured" onclick="window.open('YOUR_NAIRA_PULSE_LINK_HERE','_blank')" style="cursor:pointer">
+      <span class="featured-badge">Today's Build</span>
+      <div class="build-tag">Finance</div>
+      <div class="build-name">Naira Pulse<br />Exchange Tracker</div>
+      <div class="build-desc">
+        Real-time black market vs CBN official Naira rates across USD, GBP, EUR. Spread analysis + instant converter. Built with AI in under 2 hours. Free, no signup.
+      </div>
+      <div class="build-footer">
+        <span class="build-day">Day 001</span>
+        <a href="YOUR_NAIRA_PULSE_LINK_HERE" target="_blank" style="color:var(--amber);font-size:0.75rem;text-decoration:none">Live →</a>
+      </div>
+    </div>
+
+    <div class="build-card">
+      <div class="build-tag">Coming Soon</div>
+      <div class="build-name">Day 002</div>
+      <div class="build-desc">
+        Next build dropping tomorrow. Follow on X to get notified the moment it's live.
+      </div>
+      <div class="build-footer">
+        <span class="build-day">Tomorrow</span>
+        <a href="https://x.com/AfricaShips" target="_blank" style="color:var(--amber);font-size:0.75rem;text-decoration:none">Follow →</a>
+      </div>
+    </div>
+
+    <div class="build-card">
+      <div class="build-tag">Coming Soon</div>
+      <div class="build-name">Day 003</div>
+      <div class="build-desc">
+        One real African problem. One AI-built tool. Every single day. Watch this space.
+      </div>
+      <div class="build-footer">
+        <span class="build-day">Coming</span>
+        <a href="https://x.com/AfricaShips" target="_blank" style="color:var(--amber);font-size:0.75rem;text-decoration:none">Follow →</a>
+      </div>
+    </div>
+
+    <div class="build-card">
+      <div class="build-tag">Coming Soon</div>
+      <div class="build-name">Day 004</div>
+      <div class="build-desc">
+        The build list is long. The problems are real. Stay tuned.
+      </div>
+      <div class="build-footer">
+        <span class="build-day">Coming</span>
+        <span class="build-arrow">→</span>
+      </div>
+    </div>
+
+    <div class="build-card">
+      <div class="build-tag">Coming Soon</div>
+      <div class="build-name">Day 005</div>
+      <div class="build-desc">
+        Africa has 1.4 billion people and a thousand unsolved problems. We're just getting started.
+      </div>
+      <div class="build-footer">
+        <span class="build-day">Coming</span>
+        <span class="build-arrow">→</span>
+      </div>
+    </div>
+
+    <div class="build-card">
+      <div class="build-tag">Coming Soon</div>
+      <div class="build-name">Day 006</div>
+      <div class="build-desc">
+        Follow @AfricaShips on X to watch every build drop in real time.
+      </div>
+      <div class="build-footer">
+        <span class="build-day">Coming</span>
+        <span class="build-arrow">→</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Manifesto -->
+<div class="manifesto" id="about">
+  <div class="manifesto-label">Why this exists</div>
+  <div class="manifesto-text">
+    The world ships products for Silicon Valley. We ship products for <strong>bus conductors, farmers, traders, and hustlers</strong>. Every problem ignored by VCs is an opportunity. Every tool built in public is proof that Africa doesn't wait.
+  </div>
+</div>
+
+<!-- Process -->
+<section class="process">
+  <div class="section-header">
+    <span class="section-title">How each build works</span>
+  </div>
+  <div class="process-list">
+    <div class="process-step">
+      <span class="step-num">01</span>
+      <div class="step-title">Find the Problem</div>
+      <div class="step-desc">Spot a real gap — something Nigerians, Ghanaians, Kenyans actually need right now.</div>
+    </div>
+    <div class="process-step">
+      <span class="step-num">02</span>
+      <div class="step-title">Prompt the Build</div>
+      <div class="step-desc">Use AI tools to generate the interface, logic, and copy. Document everything.</div>
+    </div>
+    <div class="process-step">
+      <span class="step-num">03</span>
+      <div class="step-title">Ship It</div>
+      <div class="step-desc">Deploy on free tier. Live URL, same day. No excuses, no waiting.</div>
+    </div>
+    <div class="process-step">
+      <span class="step-num">04</span>
+      <div class="step-title">Post the Thread</div>
+      <div class="step-desc">Share on X: the problem, the build, the prompts. Rinse. Repeat. Grow.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-block">
+  <h2>Follow the build.<br />Watch Africa ship.</h2>
+  <p>New tool dropped every day. No fluff. Just builds.</p>
+  <a href="https://x.com/AfricaShips" target="_blank" class="cta-btn">Follow on X →</a>
+</div>
+
+<footer>
+  <div class="footer-logo">
+    <span style="width:6px;height:6px;background:var(--amber);border-radius:50%;display:inline-block"></span>
+    Africa Builds
+  </div>
+  <div class="footer-text">Built with AI. Shipped from Nigeria. © 2026</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button, .build-card').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.animation = 'fadeUp 0.6s ease both';
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.build-card, .process-step, .stat').forEach(el => {
+    el.style.opacity = '0';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
